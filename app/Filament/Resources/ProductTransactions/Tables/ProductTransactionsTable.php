@@ -11,20 +11,12 @@ use Filament\Actions\ForceDeleteBulkAction;
 use Filament\Actions\RestoreBulkAction;
 use Filament\Actions\ViewAction;
 use Filament\Notifications\Notification;
-use Filament\Tables\Actions\BulkAction;
-use Filament\Tables\Actions\DeleteAction;
-use Filament\Tables\Actions\ForceDeleteAction;
-use Filament\Tables\Actions\RestoreAction;
-use Filament\Tables\Actions\ViewAction as TablesViewAction;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Filters\TrashedFilter;
-use Filament\Tables\Table;
-
+use Filament\Tables\Columns\BadgeColumn;
 use Filament\Tables\Filters\SelectFilter;
-use Illuminate\Notifications\Notification as NotificationsNotification;
-use Illuminate\Support\Facades\Notification as FacadesNotification;
+use Filament\Tables\Table;
 
 class ProductTransactionsTable
 {
@@ -32,13 +24,18 @@ class ProductTransactionsTable
     {
         return $table
             ->columns([
-                ImageColumn::make('Shoe.thumbnail'),
+                // Thumbnail sepatu
+                ImageColumn::make('shoe.thumbnail'),
 
+                // Nama customer
                 TextColumn::make('name')
                     ->searchable(),
-                TextColumn::make('booking_trx_id')
-                     ->searchable(),
 
+                // ID transaksi
+                TextColumn::make('booking_trx_id')
+                    ->searchable(),
+
+                // Status pembayaran
                 IconColumn::make('is_paid')
                     ->boolean()
                     ->trueColor('success')
@@ -47,17 +44,39 @@ class ProductTransactionsTable
                     ->falseIcon('heroicon-o-x-circle')
                     ->label('Terverifikasi'),
 
-                
+                // Status pengiriman
+                BadgeColumn::make('status')
+                    ->label('Status Pengiriman')
+                    ->enum([
+                        'pending' => 'Pending',
+                        'processing' => 'Processing',
+                        'shipped' => 'Shipped',
+                        'delivered' => 'Delivered',
+                        'cancelled' => 'Cancelled',
+                    ])
+                    ->colors([
+                        'primary' => 'pending',
+                        'warning' => 'processing',
+                        'info' => 'shipped',
+                        'success' => 'delivered',
+                        'danger' => 'cancelled',
+                    ])
+                    ->sortable(),
             ])
             ->filters([
+                // Filter berdasarkan sepatu
                 SelectFilter::make('shoe_id')
                     ->label('Shoe')
                     ->relationship('shoe', 'name'),
-                
             ])
             ->recordActions([
+                // Lihat detail transaksi
                 ViewAction::make(),
+
+                // Edit transaksi
                 EditAction::make(),
+
+                // Action untuk approve pembayaran
                 Action::make('approve')
                     ->label('Approve')
                     ->icon('heroicon-o-check')
@@ -70,16 +89,13 @@ class ProductTransactionsTable
                             ->success()
                             ->body('The transaction has been approved successfully.')
                             ->send();
-
                     })
                     ->color('success')
                     ->requiresConfirmation()
-                    ->visible(fn (ProductTransaction $record) => true) //ini kalo misalnya dia uda bayar cuma mau konfirm aja
-                    //kalo yang dibawah itu kalo belum bayar
-                    //->visible(fn (ProductTransaction $record) => !$record->is_paid),
+                    ->visible(fn (ProductTransaction $record) => true),
             ])
             ->bulkActions([
-                
+                // Bulk action (pilih beberapa transaksi sekaligus)
             ])
             ->toolbarActions([
                 BulkActionGroup::make([

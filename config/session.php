@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Str;
+use phpDocumentor\Reflection\Types\Null_;
 
 return [
 
@@ -156,7 +157,7 @@ return [
     |
     */
 
-    'domain' => env('SESSION_DOMAIN'),
+    'domain' => env('SESSION_DOMAIN',null),
 
     /*
     |--------------------------------------------------------------------------

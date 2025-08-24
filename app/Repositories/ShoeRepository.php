@@ -26,4 +26,14 @@ class ShoeRepository implements ShoeRepositoryInterface
         $shoe = Shoe::findOrFail($ticketId);
         return $shoe? $shoe->price: 0;
     }
+    public function getAll()
+{
+    return Shoe::all();
+}
+
+public function getByCategory($categoryId)
+{
+    return Shoe::where('category_id', $categoryId)->latest()->get();
+}
+
 }

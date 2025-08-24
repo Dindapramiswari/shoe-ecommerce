@@ -7,5 +7,7 @@ interface ShoeRepositoryInterface
     public function getAllNewShoes();
     public function find($id);
     public function getPrice($ticketId);
+    public function getAll();
+    public function getByCategory($categoryId);
 
 }
